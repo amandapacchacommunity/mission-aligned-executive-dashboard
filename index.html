@@ -1,158 +1,292 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ISO 31000 | Mission-Aligned Executive Dashboard</title>
-  <link rel="stylesheet" href="style.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission-Aligned Risk Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a board briefing from a newspaper graphics desk; the finding first, then what could move it.
+   IDEA: the layered-ripple print: translucent rounded layers stacked from a dark core.
+   PICTURE: an ISO 31000 likelihood-by-impact field built from nested rounded layers, with the scenario as the dark core and a teal halo; it moves as the sliders move.
+   COLOUR and TYPE: cream paper, near-black ink, yellow-orange-red risk layers, teal accent; teal, red-orange and blue for the three cost lines. Archivo expanded + Inter.
+   LAYOUT: finding and risk field with scenario controls in the first screen, KPIs, costs and rates, incidents and contract reviews, register, method. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ecedd9,#121516);--ink:light-dark(#151a1c,#ecedd9);--mute:light-dark(#585b4f,#a6a99a);--line:light-dark(#d3d5bd,#2f3433);--card:light-dark(#f8f8ee,#1b1f20);
+--core:light-dark(#151a1c,#07090a);--teal:#16b5a3;--mint:#7ee8d6;--deep:#0d7f86;
+--z1:#f5d77e;--z2:#ec7a2c;--z3:#c8401f;
+--s1:light-dark(#009a8c,#14a898);--s2:light-dark(#c8401f,#e0653a);--s3:light-dark(#2f5fa8,#6b8be0);
+--open:light-dark(#c8401f,#f07a4f);--closed:light-dark(#9a9c8c,#5d6160)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.v{font-family:Archivo,Inter,sans-serif;font-stretch:118%;font-weight:800;letter-spacing:-.01em}
+h1{font-size:clamp(32px,4.8vw,50px);line-height:1.05;margin:.2em 0 .35em;text-wrap:balance;max-width:20ch}
+h2{font-size:clamp(22px,2.6vw,28px);line-height:1.15;margin:0 0 .35em;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px}
+p{max-width:68ch}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.kick{color:var(--mute);font-size:14px;margin:0}.lede{font-size:17px;color:var(--mute);margin:0}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:'intro fig' 'ctl fig';grid-template-rows:auto 1fr;gap:0 clamp(20px,4vw,56px);align-items:start}.intro{grid-area:intro}.controls{grid-area:ctl}.figwrap{grid-area:fig}
+.fig{position:relative;min-height:300px;overflow:clip}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#field{aspect-ratio:1/1;max-height:560px;min-height:0;width:100%}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;margin-top:22px}
+.ctl label{display:grid;gap:2px;font-size:14px}
+.ctl .row{display:flex;justify-content:space-between;gap:8px}.ctl output{font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.presets button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+.presets button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.out{margin-top:20px;border-top:4px solid var(--ink);padding-top:14px}
+.out p{margin:0 0 12px;font-size:16px}
+.proj{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.proj .v{font-size:clamp(24px,2.6vw,32px);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.proj .l{font-size:13px;color:var(--mute);margin-top:4px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.kpi .v{font-size:clamp(30px,3.6vw,44px);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:14px;color:var(--mute);margin-top:6px}
+.dark{background:var(--ink);color:var(--bg)}.dark .kpi .l{color:color-mix(in srgb,var(--bg) 70%,var(--ink))}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(28px,4vw,56px)}
+#cost{height:340px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--mute);margin:10px 0 0;padding:0;list-style:none}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.sparks{display:grid;gap:14px;margin-top:14px}
+.spark{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:12px}
+.spark b{display:block;font-size:15px}.spark span{font-size:13px;color:var(--mute)}.spark .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.rows{display:grid;gap:10px;margin-top:14px}
+.hrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.hrow .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:16px;display:flex;gap:2px}.bar span{display:block;height:100%}.bar span:first-child{border-radius:4px 0 0 4px}.bar span:last-child{border-radius:0 4px 4px 0}
+.ct{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:6px}
+.ct .hd{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.tl{position:relative;height:18px;background:var(--line);border-radius:9px}
+.tl i{position:absolute;top:3px;height:12px;border-radius:6px;background:var(--ink)}
+.tl em{position:absolute;top:-3px;width:3px;height:24px;background:var(--open);border-radius:2px}
+.ct small{color:var(--mute);font-size:13px}
+.tools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:14px 0}
+.tools label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+input[type=search],select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-radius:999px;padding:0 16px;height:44px}
+select{padding-right:36px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 20px) 19px,calc(100% - 15px) 19px;background-size:5px 5px;background-repeat:no-repeat}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.st{white-space:nowrap}
+ul.m{padding-left:1.2em}ul.m li{margin-bottom:8px}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;box-shadow:0 6px 20px rgb(0 0 0/.12);opacity:0;transition:opacity .1s;min-width:180px;z-index:2}
+.tip b{display:block;margin-bottom:4px}.tip div{display:flex;justify-content:space-between;gap:16px;font-variant-numeric:tabular-nums}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr);grid-template-areas:'intro' 'fig' 'ctl';gap:20px}.kpis{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.ctl{grid-template-columns:1fr}.proj{grid-template-columns:1fr 1fr 1fr;gap:10px}table{font-size:13px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:12px}}
+@media(prefers-reduced-motion:no-preference){#core{transition:transform .35s cubic-bezier(.3,.7,.3,1)}}
+</style>
 </head>
 <body>
-  <header class="hero">
-    <div class="hero-inner">
-      <p class="eyebrow">ISO 31000</p>
-      <h1>Mission-Aligned Executive Dashboard</h1>
-      <p class="mission">“…to educate artists and creative professionals to be responsible contributors to society. The institution seeks to instill in all graduates aesthetic judgment, professional knowledge, collaborative skills, and technical expertise.”</p>
-      <p class="subhead">Illustrative public-facing dashboard for demonstration purposes only. All incidents, dates, contracts, metrics, and forecasts shown here are synthetic and do not represent any real institution, employees, vendors, unions, or records.</p>
-      <div class="badges">
-        <span>Synthetic data only</span>
-        <span>No real names</span>
-        <span>Forecasting controls included</span>
-      </div>
+<header class="band"><div class="wrap top">
+  <div class="intro">
+    <p class="kick">ISO 31000 risk briefing · Art and design college · FY2021–FY2026</p>
+    <h1 id="title">Contractor spending is the fastest-growing cost</h1>
+    <p class="lede" id="lede"></p>
+  </div>
+  <div class="controls">
+    <div class="presets" role="group" aria-label="Scenario presets" id="presets">
+      <button data-p="base" aria-pressed="true">Baseline</button><button data-p="pressure" aria-pressed="false">Cost pressure</button><button data-p="controls" aria-pressed="false">Invest in controls</button>
     </div>
-  </header>
+    <div class="ctl" id="ctl"></div>
+    <div class="out">
+      <p id="sentence"></p>
+      <div class="proj" id="proj"></div>
+    </div>
+  </div>
+  <div class="figwrap">
+    <div class="fig" id="field" role="img" aria-label="Risk field: likelihood score across, impact score up, with the baseline and the current scenario"><svg id="fieldSvg"></svg></div>
+    <p class="note">The dark core is your scenario; the open ring is the baseline settings. Layers mark where both scores reach moderate (52) and high (74). Scores and dollar figures are synthetic, for demonstration.</p>
+  </div>
+</div></header>
 
-  <main class="container">
-    <section class="panel">
-      <h2>Purpose</h2>
-      <p>
-        This example shows how a mission-driven creative institution could use an ISO 31000-informed approach to monitor cost trends, contract review timing, incident themes, and forward-looking risk signals while protecting context, privacy, and reputational safety.
-      </p>
-      <div class="callout">
-        <strong>Important:</strong> This is a sample structure and narrative, not official reporting, not audited information, and not evidence of actual conditions.
-      </div>
-    </section>
+<section class="band dark" style="padding-block:32px"><div class="wrap kpis" id="kpis"></div></section>
 
-    <section class="grid kpis" id="kpis"></section>
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Costs, FY2021–FY2026</h2>
+    <p class="kick">Annual spend, $ thousands</p>
+    <div class="fig" id="cost"><svg id="costSvg"></svg><div class="tip" id="tip"></div></div>
+    <ul class="legend"><li><i style="background:var(--s2)"></i>Contractors</li><li><i style="background:var(--s1)"></i>Workers' compensation</li><li><i style="background:var(--s3)"></i>Labor-related</li></ul>
+  </div>
+  <div>
+    <h2>Rates behind the costs</h2>
+    <p class="kick">Each on its own scale; change from FY2021 to FY2026</p>
+    <div class="sparks" id="sparks"></div>
+  </div>
+</div></section>
 
-    <section class="grid two">
-      <div class="panel">
-        <h2>Multi-year cost trends</h2>
-        <canvas id="costChart" height="220"></canvas>
-        <p class="small">Illustrative annual trends for workers’ compensation, contractor spend, and labor-related costs.</p>
-      </div>
-      <div class="panel">
-        <h2>Rates over time</h2>
-        <canvas id="rateChart" height="220"></canvas>
-        <p class="small">Synthetic rates help demonstrate directional monitoring without suggesting real contract terms or real bargaining data.</p>
-      </div>
-    </section>
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap two">
+  <div>
+    <h2 id="incTitle">Incidents by function</h2>
+    <p class="kick">Logged January–July 2026</p>
+    <ul class="legend"><li><i style="background:var(--open)"></i>Open</li><li><i style="background:var(--closed)"></i>Closed</li></ul>
+    <div class="rows" id="inc"></div>
+  </div>
+  <div>
+    <h2>Contract review calendar</h2>
+    <p class="kick">Review window (bar) and deadline (red mark), April–July 2026</p>
+    <div id="contracts"></div>
+  </div>
+</div></section>
 
-    <section class="grid two">
-      <div class="panel">
-        <h2>Incident themes by function</h2>
-        <canvas id="incidentChart" height="260"></canvas>
-        <p class="small">Broad categories are used to avoid implying specific people, teams, or live cases.</p>
-      </div>
-      <div class="panel">
-        <h2>Review calendar and flagged items</h2>
-        <div id="contracts"></div>
-      </div>
-    </section>
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2>Incident register</h2>
+  <div class="tools">
+    <label>Search<input type="search" id="q" placeholder="Type, theme or note"></label>
+    <label>Function<select id="fFn"><option value="">All functions</option></select></label>
+    <label>Status<select id="fSt"><option value="">Open and closed</option><option>Open</option><option>Closed</option></select></label>
+  </div>
+  <p class="note" id="count" style="margin:0 0 6px"></p>
+  <div class="scroll"><table class="stack" id="reg"><thead><tr><th>Date</th><th>Function</th><th>Type</th><th>Severity</th><th>Status</th><th>Theme</th><th>Note</th></tr></thead><tbody></tbody></table></div>
+</div></section>
 
-    <section class="panel">
-      <div class="section-head">
-        <div>
-          <h2>Forecast controls</h2>
-          <p class="small">Use the toggles below to explore how costs, impacts, and likelihoods could change under different synthetic assumptions.</p>
-        </div>
-      </div>
-      <div class="forecast-grid">
-        <label class="control">
-          <span>Enrollment pressure</span>
-          <input type="range" id="enrollmentPressure" min="-10" max="20" value="4" step="1" />
-          <strong id="enrollmentPressureVal">+4%</strong>
-        </label>
-        <label class="control">
-          <span>Claims frequency change</span>
-          <input type="range" id="claimsFrequency" min="-15" max="25" value="6" step="1" />
-          <strong id="claimsFrequencyVal">+6%</strong>
-        </label>
-        <label class="control">
-          <span>Contractor rate inflation</span>
-          <input type="range" id="contractorInflation" min="0" max="20" value="5" step="1" />
-          <strong id="contractorInflationVal">+5%</strong>
-        </label>
-        <label class="control">
-          <span>Control improvement</span>
-          <input type="range" id="controlImprovement" min="0" max="20" value="8" step="1" />
-          <strong id="controlImprovementVal">+8%</strong>
-        </label>
-        <label class="control">
-          <span>Compliance readiness</span>
-          <input type="range" id="complianceReadiness" min="-10" max="20" value="3" step="1" />
-          <strong id="complianceReadinessVal">+3%</strong>
-        </label>
-        <label class="control">
-          <span>Capital project activity</span>
-          <input type="range" id="capitalActivity" min="0" max="25" value="7" step="1" />
-          <strong id="capitalActivityVal">+7%</strong>
-        </label>
-      </div>
-      <div class="grid two forecast-out">
-        <div class="forecast-card">
-          <h3>Forecast summary</h3>
-          <p id="forecastSentence" class="summary-box"></p>
-        </div>
-        <div class="forecast-card">
-          <h3>Projected next-year changes</h3>
-          <div id="forecastMetrics" class="metric-stack"></div>
-        </div>
-      </div>
-    </section>
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap two">
+  <div>
+    <h2>Mission lens</h2>
+    <p>The college's mission asks graduates to bring four things to their work: aesthetic judgment, professional knowledge, collaborative skill and technical expertise. Risk here is read against that mission: a cost, contract or incident matters most when it threatens the conditions for teaching and making work safely.</p>
+  </div>
+  <div>
+    <h2>Method and safeguards</h2>
+    <ul class="m">
+      <li>All figures, incidents and contracts are synthetic. No real institution, staff, claims, bargaining units, vendors or contracts are represented.</li>
+      <li>The scenario model is a set of simple weighted formulas for discussion, not a prediction. Impact and likelihood are scored 0–100; 52 and above is moderate, 74 and above is high.</li>
+      <li>Incident counts are taken from the register itself, so the chart and the table always agree.</li>
+      <li>Rates use different units, so each is shown on its own scale rather than on a shared axis.</li>
+    </ul>
+  </div>
+</div></section>
 
-    <section class="panel">
-      <div class="section-head">
-        <div>
-          <h2>Illustrative incident register</h2>
-          <p class="small">Synthetic examples across HR, Finance, Risk Management, Safety, Compliance, and Procurement.</p>
-        </div>
-        <input id="searchBox" type="search" placeholder="Search incidents or notes" />
-      </div>
-      <div class="table-wrap">
-        <table id="incidentTable">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Function</th>
-              <th>Type</th>
-              <th>Severity</th>
-              <th>Status</th>
-              <th>Theme</th>
-              <th>Note</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
+<script>
+{
+const D={"kpis":[{"label":"Years shown","value":"2021\u20132026","detail":"Six-year synthetic trend window"},{"label":"Open review items","value":4,"detail":"Illustrative contracts due within 90 days"},{"label":"Synthetic incidents","value":24,"detail":"Broad categories only"},{"label":"Mission lens","value":"4 pillars","detail":"Judgment, knowledge, collaboration, expertise"}],"costTrends":{"labels":["2021","2022","2023","2024","2025","2026"],"workersComp":[420,438,455,446,471,462],"contractor":[610,640,668,701,718,736],"labor":[305,314,323,336,341,352]},"rateTrends":{"labels":["2021","2022","2023","2024","2025","2026"],"workersCompRate":[1.82,1.88,1.95,1.89,2.02,1.97],"contractorRate":[84,86,89,92,95,97],"laborRateIndex":[3.4,3.5,3.7,3.8,3.8,3.9]},"incidentSummary":{"labels":["HR","Finance","Risk Mgmt","Safety","Compliance","Procurement"],"counts":[5,4,3,6,3,3]},"contracts":[{"name":"Creative Facilities Service Agreement","review_date":"2026-04-15","deadline":"2026-05-01","status":"Upcoming","flag":"Check insurance language and service continuity planning.","note":"Illustrative service contract used to show milestone tracking."},{"name":"Studio Technology Support Agreement","review_date":"2026-05-10","deadline":"2026-05-31","status":"Monitor","flag":"Flag rate escalation clause for Finance and Procurement review.","note":"Synthetic contract example emphasizing stewardship and oversight."},{"name":"Campus Services Labor Understanding","review_date":"2026-06-12","deadline":"2026-06-30","status":"Attention","flag":"Coordinate HR, Finance, and Risk review before renewal cycle.","note":"Broad labor example not tied to any real bargaining unit."},{"name":"Event Support Vendor Agreement","review_date":"2026-07-08","deadline":"2026-07-22","status":"Upcoming","flag":"Review indemnification and event staffing provisions.","note":"Illustrative vendor record only."}],"incidents":[["2026-01-14","HR","Workplace concern","Medium","Closed","Training","Synthetic example logged after policy refresher need was identified."],["2026-01-27","Finance","Invoice exception","Low","Closed","Stewardship","Synthetic duplicate-payment control test triggered review."],["2026-02-02","Safety","Minor slip incident","Medium","Closed","Duty of care","Illustrative non-identifying case used for trend grouping."],["2026-02-10","Compliance","Documentation gap","Low","Closed","Recordkeeping","Synthetic filing issue resolved through checklist update."],["2026-02-18","Procurement","Contract timing concern","Medium","Open","Milestones","Illustrative reminder for review-window planning."],["2026-02-21","Risk Mgmt","Certificate lapse alert","Medium","Closed","Insurance","Synthetic insurance follow-up completed."],["2026-03-03","HR","Accommodation process question","Medium","Open","Process clarity","Synthetic case theme used for workflow improvement."],["2026-03-08","Safety","Near miss report","Low","Closed","Prevention","Illustrative near-miss example to support proactive reporting."],["2026-03-12","Finance","Budget coding inconsistency","Low","Closed","Controls","Synthetic issue identified during review."],["2026-03-18","Compliance","Training completion lag","Medium","Open","Readiness","Illustrative note for institution-wide completion monitoring."],["2026-03-26","Risk Mgmt","Incident intake delay","Low","Closed","Response","Synthetic workflow timing issue resolved."],["2026-04-04","Safety","Ergonomic concern","Low","Open","Well-being","Illustrative workplace support example."],["2026-04-09","HR","Supervisory coaching request","Low","Closed","Culture","Synthetic example supporting collaborative and respectful practice."],["2026-04-16","Procurement","Vendor onboarding delay","Low","Open","Operations","Illustrative vendor onboarding timing issue."],["2026-04-22","Finance","Rate review exception","Medium","Open","Cost oversight","Synthetic contractor-rate variance flagged for discussion."],["2026-05-01","Safety","Equipment maintenance notice","Medium","Open","Prevention","Illustrative notice tied to preventive maintenance theme."],["2026-05-07","HR","Scheduling equity concern","Medium","Closed","Fairness","Synthetic example to demonstrate broad HR themes."],["2026-05-15","Compliance","Policy acknowledgment gap","Low","Open","Awareness","Illustrative reminder workflow item."],["2026-05-28","Risk Mgmt","Claims documentation check","Low","Closed","Claims process","Synthetic documentation review example."],["2026-06-03","Finance","Purchase approval delay","Low","Open","Workflow","Illustrative approval timing issue."],["2026-06-11","Safety","Training attendance issue","Low","Closed","Readiness","Synthetic attendance follow-up completed."],["2026-06-20","Procurement","Service renewal note","Medium","Open","Contract cycle","Synthetic renewal note ahead of review deadline."],["2026-06-24","Risk Mgmt","Reporting threshold question","Low","Closed","Guidance","Illustrative threshold clarification item."],["2026-07-02","HR","Policy interpretation request","Low","Open","Support","Synthetic inquiry logged for resource update."]]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum=a=>a.reduce((s,x)=>s+x,0);
+const K=n=>n>=1000?'$'+(n/1000).toFixed(2)+'M':'$'+Math.round(n)+'K';
+const pct=(n,d=0)=>(n>=0?'+':'−')+Math.abs(n).toFixed(d)+'%';
+const C=D.costTrends,Y=C.labels,L=Y.length-1;
+const SER=[['contractor','Contractors','--s2','Contractor spending'],['workersComp',"Workers' compensation",'--s1',"Workers' compensation"],['labor','Labor-related','--s3','Labor-related spending']];
+const growth=k=>(C[k][L]/C[k][0]-1)*100;
+const fastest=SER.slice().sort((a,b)=>growth(b[0])-growth(a[0]))[0];
+const tot=i=>sum(SER.map(s=>C[s[0]][i]));
+$('title').textContent=`${fastest[3]} is the fastest-growing cost, up ${growth(fastest[0]).toFixed(0)}% since FY${Y[0]}`;
+$('lede').textContent=`Total tracked spend rose from ${K(tot(0))} to ${K(tot(L))} (${pct((tot(L)/tot(0)-1)*100)}). Move the sliders to see how next year's costs and the risk profile respond. All data is synthetic.`;
 
-    <section class="panel methodology">
-      <h2>Methodology and safeguards</h2>
-      <ul>
-        <li>All content is synthetic and illustrative.</li>
-        <li>No real institution, employees, claims, bargaining units, vendors, contracts, or incidents are represented.</li>
-        <li>Labor-related measures are balanced with stewardship, safety, compliance, and community well-being.</li>
-        <li>Forecasting controls are demonstrative scenario inputs, not predictive models.</li>
-        <li>Summary text is auto-generated from the current synthetic settings for ease of executive interpretation.</li>
-      </ul>
-    </section>
-  </main>
+/* scenario controls */
+const CTL=[['enrollmentPressure','Enrollment pressure',-10,20],['claimsFrequency','Claims frequency',-15,25],['contractorInflation','Contractor rate inflation',0,20],['controlImprovement','Control improvement',0,20],['complianceReadiness','Compliance readiness',-10,20],['capitalActivity','Capital project activity',0,25]];
+const PRE={base:[4,6,5,8,3,7],pressure:[10,15,12,4,0,15],controls:[4,6,5,18,15,7]};
+const BASE=PRE.base;
+$('ctl').innerHTML=CTL.map(([id,l,mn,mx],i)=>`<label for="${id}"><span class="row"><span>${l}</span><output id="${id}V"></output></span><input type="range" id="${id}" min="${mn}" max="${mx}" step="1" value="${BASE[i]}"></label>`).join('');
+function model(v){const[e,c,ci,ctrl,cr,cap]=v;
+  return{wc:Math.round(c*.9+cap*.25-ctrl*.6),co:Math.round(ci*1.1+cap*.5+e*.2),lab:Math.round(e*.6+cr*.2+cap*.2),
+    imp:Math.max(20,Math.min(95,Math.round(50+c*1.1+ci*.9+cap*.5-ctrl*1.2))),lik:Math.max(15,Math.min(95,Math.round(48+e*.8+c*1+ci*.5-ctrl*.9-cr*.4)))}}
+const band=s=>s>=74?'high':s>=52?'moderate':'low';
+const vals=()=>CTL.map(([id])=>+$(id).value);
 
-  <footer class="footer">
-    <p>Illustrative ISO 31000 dashboard concept for a mission-driven creative institution.</p>
-  </footer>
+/* risk field */
+const box=$('field'),svg=$('fieldSvg');
+function drawField(){
+  const W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;
+  const m=model(vals()),b=model(BASE),small=W<420,pl=small?42:50,pb=small?36:44,pt=12,pr=12;
+  const X=v=>pl+v/100*(W-pl-pr),Yv=v=>pt+(1-v/100)*(H-pt-pb);
+  const rr=Math.min(W,H)*.08;
+  let h='';
+  h+=`<rect x="${X(0)}" y="${Yv(100)}" width="${X(100)-X(0)}" height="${Yv(0)-Yv(100)}" rx="${rr}" fill="var(--z1)" opacity=".45"/>`;
+  h+=`<rect x="${X(52)}" y="${Yv(100)}" width="${X(100)-X(52)}" height="${Yv(52)-Yv(100)}" rx="${rr*.85}" fill="var(--z2)" opacity=".7"/>`;
+  h+=`<rect x="${X(74)}" y="${Yv(100)}" width="${X(100)-X(74)}" height="${Yv(74)-Yv(100)}" rx="${rr*.7}" fill="var(--z3)" opacity=".85"/>`;
+  [0,52,74,100].forEach(t=>{h+=`<text x="${X(t)}" y="${H-pb+18}" text-anchor="middle" font-size="12" fill="var(--mute)">${t}</text><text x="${pl-8}" y="${Yv(t)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${t}</text>`});
+  h+=`<text x="${(X(0)+X(100))/2}" y="${H-4}" text-anchor="middle" font-size="13" fill="var(--mute)">Likelihood score →</text>`;
+  h+=`<text transform="translate(11,${(Yv(0)+Yv(100))/2}) rotate(-90)" text-anchor="middle" font-size="13" fill="var(--mute)">Impact score →</text>`;
+  const zl=(x,y,t,c)=>{h+=`<text x="${x}" y="${y}" text-anchor="end" font-size="${small?11:13}" font-weight="700" fill="${c}">${t}</text>`};
+  zl(X(100)-10,Yv(100)+22,'Both high','#fff');h+=`<text x="${X(100)-10}" y="${Yv(52)-10}" text-anchor="end" font-size="${small?11:13}" font-weight="700" fill="#151a1c">Both moderate or higher</text>`;
+  const bx=X(b.lik),by=Yv(b.imp),sx=X(m.lik),sy=Yv(m.imp),R=small?16:22;
+  if(Math.hypot(sx-bx,sy-by)>4)h+=`<line x1="${bx}" y1="${by}" x2="${sx}" y2="${sy}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 5"/>`;
+  h+=`<circle cx="${bx}" cy="${by}" r="${R*.7}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+  h+=`<g id="core" style="transform:translate(${sx}px,${sy}px)"><circle r="${R*1.9}" fill="var(--mint)" opacity=".55"/><circle r="${R*1.4}" fill="var(--teal)" opacity=".85"/><circle r="${R*1.1}" fill="var(--deep)" opacity=".9"/><circle r="${R}" fill="var(--core)"/></g>`;
+  const left=sx>W*.6;h+=`<text x="${sx+(left?-R*2-6:R*2+6)}" y="${sy+5}" text-anchor="${left?'end':'start'}" font-size="13" font-weight="700" fill="var(--ink)" stroke="var(--bg)" stroke-width="4" paint-order="stroke">Your scenario</text>`;
+  if(Math.hypot(sx-bx,sy-by)>R*2.6)h+=`<text x="${bx}" y="${by+R*.7+16}" text-anchor="middle" font-size="12" fill="var(--ink)" stroke="var(--bg)" stroke-width="4" paint-order="stroke">Baseline</text>`;
+  svg.innerHTML=h;
+}
+const roField=new ResizeObserver(drawField);roField.observe(box);
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="script.js"></script>
+function update(){
+  CTL.forEach(([id])=>$(id+'V').textContent=pct(+$(id).value));
+  const m=model(vals());
+  const dir=n=>n>=0?'up':'down';
+  $('sentence').textContent=`Next year, workers' compensation moves ${dir(m.wc)} ${Math.abs(m.wc)}%, contractor spending ${dir(m.co)} ${Math.abs(m.co)}% and labor-related costs ${dir(m.lab)} ${Math.abs(m.lab)}%. The risk profile sits at ${band(m.imp)} impact (${m.imp}) and ${band(m.lik)} likelihood (${m.lik}).`;
+  const P=[['contractor',m.co,'Contractors'],['workersComp',m.wc,"Workers' comp"],['labor',m.lab,'Labor-related']];
+  $('proj').innerHTML=P.map(([k,c,l])=>`<div><div class="v">${pct(c)}</div><div class="l">${l}: ${K(C[k][L]*(1+c/100))} next year</div></div>`).join('');
+  drawField();
+}
+$('ctl').addEventListener('input',()=>{[...$('presets').children].forEach(b=>b.setAttribute('aria-pressed',false));update()});
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;PRE[b.dataset.p].forEach((v,i)=>$(CTL[i][0]).value=v);[...$('presets').children].forEach(x=>x.setAttribute('aria-pressed',x===b));update()});
+
+/* KPIs */
+const inc=D.incidents,open=inc.filter(r=>r[4]==='Open'),attn=D.contracts.filter(c=>c.status==='Attention');
+$('kpis').innerHTML=[[K(tot(L)),`Tracked spend, FY${Y[L]}`],[pct((tot(L)/tot(0)-1)*100),`Change since FY${Y[0]}`],[`${open.length} of ${inc.length}`,'Incidents still open'],[`${D.contracts.length}`,`Contracts to review, ${attn.length} needing attention`]]
+  .map(([v,l])=>`<div class="kpi"><div class="v">${v}</div><div class="l">${esc(l)}</div></div>`).join('');
+
+/* cost chart */
+const cb=$('cost'),cs=$('costSvg'),tip=$('tip');let CG=null;
+function drawCost(){
+  const W=cb.clientWidth,H=cb.clientHeight;if(!W||!H)return;
+  const small=W<480,l=44,r=small?16:112,t=12,bt=28;
+  const all=SER.flatMap(s=>C[s[0]]),y1=Math.ceil(Math.max(...all)/100)*100;
+  const X=i=>l+i/L*(W-l-r),Yc=v=>t+(1-v/y1)*(H-t-bt);CG={X,l,r,W};
+  let h='';
+  for(let v=0;v<=y1;v+=200)h+=`<line x1="${l}" x2="${W-r}" y1="${Yc(v)}" y2="${Yc(v)}" stroke="var(--line)"/><text x="${l-8}" y="${Yc(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`;
+  Y.forEach((y,i)=>{if(!small||i%2===0||i===L)h+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">FY${small?y.slice(2):y}</text>`});
+  if(CG.hover!=null)h+=`<line x1="${X(CG.hover)}" x2="${X(CG.hover)}" y1="${t}" y2="${H-bt}" stroke="var(--mute)" stroke-dasharray="3 4"/>`;
+  SER.forEach(([k,n,c])=>{h+=`<path d="${C[k].map((v,i)=>(i?'L':'M')+X(i)+','+Yc(v)).join('')}" fill="none" stroke="var(${c})" stroke-width="2.5" stroke-linejoin="round"/>`;
+    h+=`<circle cx="${X(L)}" cy="${Yc(C[k][L])}" r="4.5" fill="var(${c})" stroke="var(--bg)" stroke-width="2"/>`;
+    if(!small)h+=`<text x="${X(L)+10}" y="${Yc(C[k][L])+4}" font-size="12" fill="var(--ink)">${pct(growth(k))}</text>`;
+    if(CG.hover!=null)h+=`<circle cx="${X(CG.hover)}" cy="${Yc(C[k][CG.hover])}" r="5" fill="var(${c})" stroke="var(--bg)" stroke-width="2"/>`});
+  cs.innerHTML=h;
+}
+cb.addEventListener('pointermove',e=>{if(!CG)return;const b=cb.getBoundingClientRect(),x=e.clientX-b.left,i=Math.max(0,Math.min(L,Math.round((x-CG.l)/(CG.W-CG.l-CG.r)*L)));
+  if(CG.hover!==i){CG.hover=i;drawCost()}
+  tip.innerHTML=`<b>FY${Y[i]}</b>`+SER.map(([k,n,c])=>`<div><span><i style="display:inline-block;width:10px;height:3px;background:var(${c});vertical-align:middle;margin-right:6px"></i>${n}</span><span>${K(C[k][i])}</span></div>`).join('');
+  tip.style.opacity=1;const tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(4,x+14),b.width-tw-4)+'px';tip.style.top='12px'});
+cb.addEventListener('pointerleave',()=>{tip.style.opacity=0;CG.hover=null;drawCost()});
+const roCost=new ResizeObserver(drawCost);roCost.observe(cb);
+
+/* rate sparklines */
+const R=D.rateTrends,RS=[['contractorRate','Average contractor rate',v=>'$'+v+'/hr','--s2'],['workersCompRate',"Workers' comp rate",v=>v.toFixed(2),'--s1'],['laborRateIndex','Labor rate index',v=>v.toFixed(1),'--s3']];
+$('sparks').innerHTML=RS.map(([k,n,f,c])=>{const a=R[k],mn=Math.min(...a),mx=Math.max(...a),pts=a.map((v,i)=>`${i/(a.length-1)*116+2},${36-(v-mn)/(mx-mn||1)*30}`).join(' ');
+  return `<div class="spark"><div><b>${n}</b><span>${f(a[0])} in FY${R.labels[0]} → ${f(a[a.length-1])} in FY${R.labels[a.length-1]}</span></div><svg viewBox="0 0 120 40" width="120" height="40" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(${c})" stroke-width="2" stroke-linejoin="round"/></svg><span class="n">${pct((a[a.length-1]/a[0]-1)*100)}</span></div>`}).join('')+
+  `<p class="note">Units are as labelled in the source data; the workers' comp rate and labor index are synthetic indicators.</p>`;
+
+/* incidents by function, from the register */
+const fn={};inc.forEach(r=>{const o=fn[r[1]]=fn[r[1]]||{o:0,c:0};r[4]==='Open'?o.o++:o.c++});
+const FN=Object.entries(fn).sort((a,b)=>(b[1].o-a[1].o)||((b[1].o+b[1].c)-(a[1].o+a[1].c))),mxI=Math.max(...FN.map(([,o])=>o.o+o.c));
+$('incTitle').textContent=`${FN[0][0]} has the most open incidents`;
+$('inc').innerHTML=FN.map(([k,o])=>`<div class="hrow" title="${esc(k)}: ${o.o} open, ${o.c} closed"><span>${esc(k)}</span><div class="bar"><span style="width:${o.o/mxI*100}%;background:var(--open)"></span><span style="width:${o.c/mxI*100}%;background:var(--closed)"></span></div><span class="n">${o.o} of ${o.o+o.c}</span></div>`).join('')+
+  `<p class="note">${open.length} of ${inc.length} incidents are open; ${inc.filter(r=>r[3]==='Medium').length} are medium severity and none are high.</p>`;
+
+/* contract calendar */
+const t0=new Date('2026-04-01T12:00').getTime(),t1=new Date('2026-08-01T12:00').getTime(),tp=d=>(new Date(d+'T12:00').getTime()-t0)/(t1-t0)*100;
+const ST={Attention:['var(--z3)','#fff'],Monitor:['var(--z2)','#151a1c'],Upcoming:['var(--line)','var(--ink)']};
+const fd=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+$('contracts').innerHTML=D.contracts.slice().sort((a,b)=>a.deadline.localeCompare(b.deadline)).map(c=>`<div class="ct"><div class="hd"><b>${esc(c.name)}</b><span class="pill" style="background:${ST[c.status][0]};color:${ST[c.status][1]}">${esc(c.status)}</span></div><div class="tl" aria-hidden="true"><i style="left:${tp(c.review_date)}%;width:${tp(c.deadline)-tp(c.review_date)}%"></i><em style="left:${tp(c.deadline)}%"></em></div><small>Review ${fd(c.review_date)} · deadline ${fd(c.deadline)}. ${esc(c.flag)}</small></div>`).join('');
+
+/* register */
+[...new Set(inc.map(r=>r[1]))].sort().forEach(f=>$('fFn').insertAdjacentHTML('beforeend',`<option>${esc(f)}</option>`));
+function reg(){const q=$('q').value.trim().toLowerCase(),f=$('fFn').value,s=$('fSt').value;
+  const R2=inc.filter(r=>(!f||r[1]===f)&&(!s||r[4]===s)&&(!q||r.join(' ').toLowerCase().includes(q)));
+  $('count').textContent=`${R2.length} of ${inc.length} incidents`;
+  $('reg').tBodies[0].innerHTML=R2.length?R2.map(r=>`<tr><td data-l="Date" class="st">${fd(r[0])}</td><td data-l="Function">${esc(r[1])}</td><td data-l="Type">${esc(r[2])}</td><td data-l="Severity">${esc(r[3])}</td><td data-l="Status" class="st"><span class="pill" style="background:${r[4]==='Open'?'var(--open)':'var(--closed)'};color:#fff">${esc(r[4])}</span></td><td data-l="Theme">${esc(r[5])}</td><td data-l="Note">${esc(r[6])}</td></tr>`).join(''):'<tr><td colspan="7">No incidents match. Clear the search or filters.</td></tr>'}
+['q','fFn','fSt'].forEach(id=>$(id).addEventListener('input',reg));
+update();reg();
+}
+</script>
 </body>
 </html>
