@@ -1,7 +1,9 @@
-# Mission-Aligned Executive Dashboard (2025)
+# Mission-Aligned Executive Dashboard
 
 ## Overview
-This project is an illustrative executive dashboard for a mission-driven organization.
+An ISO 31000 risk briefing for a mission-driven art and design college (synthetic data). It leads with the finding, contractor spending is the fastest-growing cost, up 21% since FY2021, then lets a leader test scenarios: six sliders move next year's projected costs and place the risk profile on a likelihood-by-impact field.
+
+**Live dashboard:** https://amandapacchacommunity.github.io/mission-aligned-executive-dashboard/
 
 It demonstrates how incidents, contracts, operational indicators, financial signals, and risk metrics can be organized into a clear leadership-facing view.
 
@@ -13,11 +15,16 @@ It demonstrates how incidents, contracts, operational indicators, financial sign
 - Strategic decision support
 
 ## Key Features
-- Synthetic executive dashboard
-- Operational and financial indicators
-- Risk and incident summaries
-- Leadership-ready presentation
-- Mission-centered reporting structure
+- Scenario controls with presets (Baseline, Cost pressure, Invest in controls) and a live risk field
+- Projected next-year costs for contractors, workers' compensation and labor-related spend
+- Six-year cost trends and rate sparklines, each rate on its own scale
+- Open and closed incidents by function, counted from the register
+- Contract review calendar with deadlines and flags
+- Searchable, filterable incident register
+
+## Files
+- `index.html`: the whole dashboard, self-contained with the data built in
+- `data.json`: the synthetic source data
 
 ## Example Use Cases
 This type of model could support:
