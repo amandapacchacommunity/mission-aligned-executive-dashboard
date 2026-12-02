@@ -11,15 +11,14 @@
 /* VOICE: a board briefing from a newspaper graphics desk; the finding first, then what could move it.
    IDEA: the layered-ripple print: translucent rounded layers stacked from a dark core.
    PICTURE: an ISO 31000 likelihood-by-impact field built from nested rounded layers, with the scenario as the dark core and a teal halo; it moves as the sliders move.
-   COLOUR and TYPE: cream paper, near-black ink, yellow-orange-red risk layers, teal accent; teal, red-orange and blue for the three cost lines. Archivo expanded + Inter.
+   COLOUR and TYPE: black ground in every theme, cream ink, yellow-orange-red risk layers, teal accent; teal, red-orange and blue for the three cost lines. Archivo expanded + Inter.
    LAYOUT: finding and risk field with scenario controls in the first screen, KPIs, costs and rates, incidents and contract reviews, register, method. */
-:root{color-scheme:light dark;
---bg:light-dark(#ecedd9,#121516);--ink:light-dark(#151a1c,#ecedd9);--mute:light-dark(#585b4f,#a6a99a);--line:light-dark(#d3d5bd,#2f3433);--card:light-dark(#f8f8ee,#1b1f20);
---core:light-dark(#151a1c,#07090a);--teal:#16b5a3;--mint:#7ee8d6;--deep:#0d7f86;
+:root{color-scheme:dark;
+--bg:#0b0d0e;--ink:#ecedd9;--mute:#a6a99a;--line:#2f3433;--card:#171b1c;
+--core:#07090a;--teal:#16b5a3;--mint:#7ee8d6;--deep:#0d7f86;
 --z1:#f5d77e;--z2:#ec7a2c;--z3:#c8401f;
---s1:light-dark(#009a8c,#14a898);--s2:light-dark(#c8401f,#e0653a);--s3:light-dark(#2f5fa8,#6b8be0);
---open:light-dark(#c8401f,#f07a4f);--closed:light-dark(#9a9c8c,#5d6160)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--s1:#14a898;--s2:#e0653a;--s3:#6b8be0;
+--open:#f07a4f;--closed:#5d6160}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.v{font-family:Archivo,Inter,sans-serif;font-stretch:118%;font-weight:800;letter-spacing:-.01em}
@@ -49,7 +48,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
 .kpi .v{font-size:clamp(30px,3.6vw,44px);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .kpi .l{font-size:14px;color:var(--mute);margin-top:6px}
-.dark{background:var(--ink);color:var(--bg)}.dark .kpi .l{color:color-mix(in srgb,var(--bg) 70%,var(--ink))}
+.dark{background:var(--card);border-block:1px solid var(--line)}.dark .kpi .l{color:var(--mute)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(28px,4vw,56px)}
 #cost{height:340px}
 .legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--mute);margin:10px 0 0;padding:0;list-style:none}
@@ -200,9 +199,9 @@ function drawField(){
   const X=v=>pl+v/100*(W-pl-pr),Yv=v=>pt+(1-v/100)*(H-pt-pb);
   const rr=Math.min(W,H)*.08;
   let h='';
-  h+=`<rect x="${X(0)}" y="${Yv(100)}" width="${X(100)-X(0)}" height="${Yv(0)-Yv(100)}" rx="${rr}" fill="var(--z1)" opacity=".45"/>`;
-  h+=`<rect x="${X(52)}" y="${Yv(100)}" width="${X(100)-X(52)}" height="${Yv(52)-Yv(100)}" rx="${rr*.85}" fill="var(--z2)" opacity=".7"/>`;
-  h+=`<rect x="${X(74)}" y="${Yv(100)}" width="${X(100)-X(74)}" height="${Yv(74)-Yv(100)}" rx="${rr*.7}" fill="var(--z3)" opacity=".85"/>`;
+  h+=`<rect x="${X(0)}" y="${Yv(100)}" width="${X(100)-X(0)}" height="${Yv(0)-Yv(100)}" rx="${rr}" fill="var(--z1)" opacity=".88"/>`;
+  h+=`<rect x="${X(52)}" y="${Yv(100)}" width="${X(100)-X(52)}" height="${Yv(52)-Yv(100)}" rx="${rr*.85}" fill="var(--z2)" opacity=".95"/>`;
+  h+=`<rect x="${X(74)}" y="${Yv(100)}" width="${X(100)-X(74)}" height="${Yv(74)-Yv(100)}" rx="${rr*.7}" fill="var(--z3)"/>`;
   [0,52,74,100].forEach(t=>{h+=`<text x="${X(t)}" y="${H-pb+18}" text-anchor="middle" font-size="12" fill="var(--mute)">${t}</text><text x="${pl-8}" y="${Yv(t)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${t}</text>`});
   h+=`<text x="${(X(0)+X(100))/2}" y="${H-4}" text-anchor="middle" font-size="13" fill="var(--mute)">Likelihood score →</text>`;
   h+=`<text transform="translate(11,${(Yv(0)+Yv(100))/2}) rotate(-90)" text-anchor="middle" font-size="13" fill="var(--mute)">Impact score →</text>`;
