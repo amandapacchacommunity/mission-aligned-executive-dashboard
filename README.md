@@ -1,5 +1,7 @@
 # Mission-Aligned Executive Dashboard
 
+<a href="https://amandapacchacommunity.github.io/resume2026/portfolio.html"><img src="assets/amanda-paccha-mark.svg" alt="Amanda Paccha logo" width="24" height="24" align="absmiddle"></a> by [Amanda Paccha](https://amandapacchacommunity.github.io/resume2026/portfolio.html). See more of my work in the [portfolio](https://amandapacchacommunity.github.io/resume2026/portfolio.html).
+
 ## Overview
 An ISO 31000 risk briefing for a mission-driven art and design college (synthetic data). It leads with the finding, contractor spending is the fastest-growing cost, up 21% since FY2021, then lets a leader test scenarios: six sliders move next year's projected costs and place the risk profile on a likelihood-by-impact field.
 
